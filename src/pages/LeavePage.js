@@ -2,16 +2,25 @@ const { BasePage } = require('./BasePage');
 
 class LeavePage extends BasePage {
   async openLeaveModule() {
-    await this.page.goto('/web/index.php/leave/viewLeaveList', { waitUntil: 'domcontentloaded' });
+    await this.gotoAuthenticated(
+      '/web/index.php/leave/viewLeaveList',
+      this.page.getByRole('heading', { name: 'Leave', exact: true })
+    );
   }
 
   async openApplyLeave() {
-    await this.page.goto('/web/index.php/leave/applyLeave');
+    await this.gotoAuthenticated(
+      '/web/index.php/leave/applyLeave',
+      this.page.getByRole('heading', { name: 'Apply Leave' })
+    );
     await this.page.locator('.oxd-form-loader').waitFor({ state: 'hidden' });
   }
 
   async openAssignLeave() {
-    await this.page.goto('/web/index.php/leave/assignLeave');
+    await this.gotoAuthenticated(
+      '/web/index.php/leave/assignLeave',
+      this.page.getByRole('heading', { name: 'Assign Leave' })
+    );
     await this.page.locator('.oxd-form-loader').waitFor({ state: 'hidden' });
   }
 

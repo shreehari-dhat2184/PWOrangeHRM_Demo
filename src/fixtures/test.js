@@ -4,6 +4,7 @@ const { DashboardPage } = require('../pages/DashboardPage');
 const { AdminPage } = require('../pages/AdminPage');
 const { PimPage } = require('../pages/PimPage');
 const { LeavePage } = require('../pages/LeavePage');
+const { RecruitmentPage } = require('../pages/RecruitmentPage');
 
 const test = base.test.extend({
   app: async ({ page }, use) => {
@@ -12,7 +13,8 @@ const test = base.test.extend({
       dashboard: new DashboardPage(page),
       admin: new AdminPage(page),
       pim: new PimPage(page),
-      leave: new LeavePage(page)
+      leave: new LeavePage(page),
+      recruitment: new RecruitmentPage(page)
     });
   }
 });

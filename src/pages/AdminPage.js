@@ -2,8 +2,10 @@ const { BasePage } = require('./BasePage');
 
 class AdminPage extends BasePage {
   async openSystemUsers() {
-    await this.page.goto('/web/index.php/admin/viewSystemUsers', { waitUntil: 'domcontentloaded' });
-    await this.page.getByRole('heading', { name: 'System Users' }).waitFor();
+    await this.gotoAuthenticated(
+      '/web/index.php/admin/viewSystemUsers',
+      this.page.getByRole('heading', { name: 'System Users' })
+    );
   }
 
   async searchUsername(username) {

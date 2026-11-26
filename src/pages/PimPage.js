@@ -2,13 +2,17 @@ const { BasePage } = require('./BasePage');
 
 class PimPage extends BasePage {
   async openEmployeeList() {
-    await this.page.goto('/web/index.php/pim/viewEmployeeList', { waitUntil: 'domcontentloaded' });
-    await this.page.getByRole('heading', { name: 'Employee Information' }).waitFor();
+    await this.gotoAuthenticated(
+      '/web/index.php/pim/viewEmployeeList',
+      this.page.getByRole('heading', { name: 'Employee Information' })
+    );
   }
 
   async openAddEmployee() {
-    await this.page.goto('/web/index.php/pim/addEmployee', { waitUntil: 'domcontentloaded' });
-    await this.page.getByRole('textbox', { name: 'First Name' }).waitFor();
+    await this.gotoAuthenticated(
+      '/web/index.php/pim/addEmployee',
+      this.page.getByRole('textbox', { name: 'First Name' })
+    );
   }
 
   async saveEmployee({ employeeId, firstName, lastName }) {

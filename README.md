@@ -49,6 +49,7 @@ npm run test:webkit               # Headless WebKit
 npm run test:ui                   # Playwright UI runner
 npm run test:debug                # Playwright Inspector
 npx playwright test src/tests/pim.spec.js
+npx playwright test src/tests/recruitment.spec.js --workers=1
 npm run report                    # Open generated HTML report
 ```
 
@@ -80,6 +81,12 @@ variable and `ORANGEHRM_USERNAME` and `ORANGEHRM_PASSWORD` repository secrets
 in GitHub Actions settings. This project tests an externally hosted app and
 does not build or deploy the OrangeHRM application itself.
 
+A focused workflow at `.github/workflows/recruitment.yml` runs only the
+Recruitment suite when Recruitment source files change or when manually
+dispatched. It uploads its own `recruitment-html-report` and
+`recruitment-test-results` artifacts. The full-suite workflow continues to run
+on every push and pull request.
+
 ## Test case catalog
 
 | ID | Title | Preconditions | Steps | Expected result |
@@ -100,8 +107,20 @@ does not build or deploy the OrangeHRM application itself.
 | PIM-01 | Employee list opens | Authenticated admin session | Open PIM | Employee Information and Search control appear |
 | PIM-02 | Blank employee form validation | Authenticated admin session | Open Add Employee and submit blank form | Required-field validation appears |
 | PIM-03 | Create, find, and remove an employee | Authenticated admin session | Create a uniquely named employee with a generated ID; search by ID; verify row; remove it in cleanup | The test-owned employee is found and removed |
-| LEAVE-01 | Blank leave application validation | Authenticated admin session | Open Leave > Apply Leave; submit blank form | Required-field validation appears |
+| LEAVE-01 | Apply-leave form state | Authenticated admin session | Open Leave > Apply Leave; submit blank form when available | Required-field validation appears, or the no-balance state is reported |
 | LEAVE-02 | Employee created in PIM appears in Leave | Authenticated admin session | Create unique employee in PIM; open Assign Leave; select employee; delete employee in cleanup | Created employee is selectable for assignment; record is removed afterward |
+| REC-01 | Candidates page opens | Authenticated admin session | Open Recruitment > Candidates | Candidates heading, Add, Search, and Candidate Name filter appear |
+| REC-02 | Vacancies page opens | Authenticated admin session | Open Recruitment > Vacancies | Vacancies heading, Add, Search, and records table appear |
+| REC-03 | Top tabs switch views | Authenticated admin session | Switch to Vacancies, then back to Candidates | URL and heading change for each view |
+| REC-04 | Blank vacancy form validation | Authenticated admin session | Open Vacancies > Add and save without entering data | Three Required messages appear; Add Vacancy remains open |
+| REC-05 | Vacancy create, find, update, and remove | Generated hiring-manager employee exists | Create vacancy with generated data; search it; change status to Closed; delete in cleanup | Vacancy row shows Active, then Closed, and is removed afterward |
+| REC-06 | Vacancy filter isolates one record | Test-owned vacancy exists | Filter by generated vacancy name and check a different generated name | Only the matching vacancy row appears |
+| REC-07 | Blank candidate form validation | Authenticated admin session | Open Candidates > Add and save without entering data | Three Required messages appear; Add Candidate remains open |
+| REC-08 | Candidate create, find, view, and remove | Authenticated admin session | Add generated candidate; open from list; verify profile email; delete in cleanup | Candidate profile shows generated email; candidate is removed |
+| REC-09 | Candidate moves to Hired | Generated vacancy, manager, and candidate exist | Advance through Shortlist, interview scheduling and pass, Offer Job, and Hire | Every status persists and Hired is reached; records are removed in cleanup |
+| REC-10 | Candidate can be rejected | Generated vacancy, manager, and candidate exist | Open candidate and apply Reject status | Rejected persists; records are removed in cleanup |
+| REC-11 | Cancel returns to the list | Authenticated admin session | Open Add Vacancy and Add Candidate, cancelling each form | Each cancel returns to the matching list URL |
+| REC-12 | Candidate name filter finds a candidate | Test-owned candidate exists | Create candidate without vacancy; filter by generated first name | Matching row contains generated first and last names; candidate is removed |
 
 ## Adding a page or test
 
@@ -123,9 +142,17 @@ does not build or deploy the OrangeHRM application itself.
   user's record. A network interruption during save can still leave an
   untracked record; unique QA-prefixed names help identify it.
 - The public demo is shared and may be slow, unavailable, or modified by other
-  users. UI labels and validation may change.
+  users. UI labels and validation may change. Page navigations detect an
+  expired demo session, sign in again with configured credentials, and retry
+  the navigation once.
 - Leave assignment is tested by selecting an employee but not submitting a
   leave request because leave policy and balance are mutable demo data.
+  LEAVE-01 accepts the public demo's "No Leave Types with Leave Balance" state
+  because that state removes the Apply form entirely.
+- Recruitment tests generate the candidate, vacancy, and hiring-manager
+  employee and delete them in a `finally` block. Cleanup verifies the generated
+  name or employee ID before deleting a row. These tests use a 120-second
+  timeout because public-demo status changes can be slow.
 - Admin permission behavior for non-admin roles is not asserted: the supplied
   demo credentials provide an administrator account, not a separate limited
   role. Add credentials for a permitted non-admin account to test role access.

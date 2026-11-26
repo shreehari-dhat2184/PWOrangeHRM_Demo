@@ -2,7 +2,10 @@ const { BasePage } = require('./BasePage');
 
 class DashboardPage extends BasePage {
   async open() {
-    await this.page.goto('/web/index.php/dashboard/index');
+    await this.gotoAuthenticated(
+      '/web/index.php/dashboard/index',
+      this.page.getByRole('heading', { name: 'Dashboard' })
+    );
   }
 
   async openAdmin() {
